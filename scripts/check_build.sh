@@ -157,11 +157,13 @@ fi
 echo "Collecting code coverage"
 # Only measure the code coverage of this repository's own code,
 # not of system headers (e.g. Boost, Qt), other repositories or generated code.
+# Lines with only a brace are not measured, as these can be the code that only runs when an exception is thrown
 # The code coverage of all programs is combined
 gcovr --root . \
   --exclude '(.*/)?build_[^/]*/.*' --exclude 'coverage/.*' \
   --exclude '(.*/)?(moc|qrc|ui)_[^/]*' --exclude '(.*/)?[^/]*_test\.cpp' \
   --gcov-ignore-parse-errors=all \
+  --exclude-noncode-lines \
   --xml coverage/coverage.xml \
   --txt coverage/coverage.txt \
   --fail-under-line 100 \
