@@ -80,6 +80,8 @@ cat > "${gcov_helper}" << 'HELPER'
 extern "C" void __gcov_dump(void);
 namespace {
   void dump_and_exit(int) { __gcov_dump(); std::_Exit(0); }
+  // A crash still gives code coverage, after which the program crashes as usual
+  void dump_and_crash(int s) { __gcov_dump(); std::signal(s, SIG_DFL); std::raise(s); }
   // A Qt program is asked to quit, so that also the code after its event loop is run.
   // If it has not quit after a few seconds, the code coverage is written anyway
   void quit_or_dump_and_exit(int s) {
@@ -96,7 +98,8 @@ namespace {
   struct GcovOnSignal {
     GcovOnSignal() {
       std::signal(SIGTERM, quit_or_dump_and_exit);
-      for (const int s: {SIGINT, SIGABRT, SIGSEGV}) std::signal(s, dump_and_exit);
+      std::signal(SIGINT, dump_and_exit);
+      for (const int s: {SIGABRT, SIGFPE, SIGSEGV}) std::signal(s, dump_and_crash);
     }
   } gcov_on_signal;
 }
